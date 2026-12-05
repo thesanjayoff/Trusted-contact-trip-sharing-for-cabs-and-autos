@@ -133,22 +133,28 @@ export function decryptLocationUpdate(
 }
 
 // --- base64 helpers (work in both Node and browser/RN JS engines) ---
+// Buffer is referenced via `globalThis` (not the bare global) so this file
+// type-checks standalone in browser/React-Native consumers that don't pull
+// in @types/node just because this module feature-detects it at runtime.
+
+type NodeBufferLike = Uint8Array & { toString(encoding: string): string };
+const nodeBuffer: { from(input: Uint8Array | string, encoding?: string): NodeBufferLike } | undefined = (
+  globalThis as Record<string, unknown>
+).Buffer as never;
 
 export function toBase64(bytes: Uint8Array): string {
-  if (typeof Buffer !== "undefined") {
-    return Buffer.from(bytes).toString("base64");
+  if (nodeBuffer) {
+    return nodeBuffer.from(bytes).toString("base64");
   }
   let binary = "";
   for (const b of bytes) binary += String.fromCharCode(b);
-  // eslint-disable-next-line no-undef
   return btoa(binary);
 }
 
 export function fromBase64(b64: string): Uint8Array {
-  if (typeof Buffer !== "undefined") {
-    return new Uint8Array(Buffer.from(b64, "base64"));
+  if (nodeBuffer) {
+    return new Uint8Array(nodeBuffer.from(b64, "base64"));
   }
-  // eslint-disable-next-line no-undef
   const binary = atob(b64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);

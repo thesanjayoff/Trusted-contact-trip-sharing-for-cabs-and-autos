@@ -4,6 +4,7 @@ import rateLimit from "@fastify/rate-limit";
 import { openDb } from "./db.js";
 import { RelayStore } from "./store.js";
 import { registerRoutes } from "./routes.js";
+import { registerTileProxy } from "./tileProxy.js";
 import { CONFIG } from "./config.js";
 
 /**
@@ -33,6 +34,7 @@ export async function buildServer(dbPath?: string) {
   const db = await openDb(dbPath);
   const store = new RelayStore(db);
   registerRoutes(app, store);
+  registerTileProxy(app);
 
   const sweepHandle = setInterval(() => store.sweepExpired(), CONFIG.sweepIntervalMs);
   app.addHook("onClose", async () => {

@@ -10,6 +10,8 @@ coverage/
 *.sqlite-journal
 .env
 .env.local
+# Non-secret local-dev defaults (just a localhost URL) tracked intentionally.
+!apps/web-viewer/.env
 .turbo/
 android/
 ios/

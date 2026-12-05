@@ -267,6 +267,11 @@ describe("relay", () => {
     expect(res.statusCode).toBe(404);
   });
 
+  it("rejects malformed tile coordinates on the tile proxy", async () => {
+    const res = await app.inject({ method: "GET", url: "/tiles/not-a-number/1/1.png" });
+    expect(res.statusCode).toBe(400);
+  });
+
   it("healthz responds ok", async () => {
     const res = await app.inject({ method: "GET", url: "/healthz" });
     expect(res.json()).toEqual({ ok: true });

@@ -1,5 +1,6 @@
 export * from "./config/appConfig.js";
 export * from "./trip/types.js";
+export * from "./trip/payload.js";
 export * from "./utils/geo.js";
 export * from "./crypto/tripCrypto.js";
 export * from "./link/shareLink.js";
