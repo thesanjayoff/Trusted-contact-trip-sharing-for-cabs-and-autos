@@ -109,7 +109,11 @@
     "autoDial": "Auto-dial 112 when SOS is triggered",
     "appLock": "App lock (ask to unlock before opening)",
     "voicePrompts": "Speak \"Are you OK?\" and SOS alerts aloud",
-    "privacyHeading": "Privacy"
+    "privacyHeading": "Privacy",
+    "appLockPromptMessage": "Unlock Payana Thunai",
+    "appLockUnlockButton": "Unlock",
+    "appLockUnavailable": "No fingerprint, face unlock or screen lock is set up on this device, so app lock can't be enforced here.",
+    "appLockFailed": "Couldn't verify it's you. Try again."
   },
   "devSimulator": {
     "title": "Dev simulator",

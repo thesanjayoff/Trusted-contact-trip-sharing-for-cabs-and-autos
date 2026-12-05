@@ -228,9 +228,11 @@ Said plainly, not buried:
 - **Battery optimization is two-tier, not continuously adaptive**: a
   "normal" and "battery saver" sampling preset, not live turn-detection or
   per-second adaptive sampling.
-- **App lock is a settings flag only** — it's stored and shown in
-  Settings, but no biometric/PIN gate is actually wired to the app's launch
-  path yet.
+- **App lock** gates the app's launch behind the device's own biometric/
+  passcode check (`expo-local-authentication`) when enabled in Settings —
+  but only a launch-time gate, not a re-lock-on-resume; and it silently
+  does nothing on a device with no biometrics or passcode enrolled (there's
+  nothing to check against), rather than locking someone out.
 - **No independent security audit.** The crypto design and its tests are
   described above in detail; none of that is a substitute for a real
   review.

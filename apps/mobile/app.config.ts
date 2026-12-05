@@ -21,6 +21,7 @@ const config: ExpoConfig = {
       NSLocationWhenInUseUsageDescription: `${APP_NAME} needs your location only while you share a trip, to show your trusted contacts where you are.`,
       NSLocationAlwaysAndWhenInUseUsageDescription: `${APP_NAME} needs background location so sharing keeps working while your phone is locked during a trip. This only happens while you have an active trip share, and you always see a visible indicator.`,
       UIBackgroundModes: ["location"],
+      NSFaceIDUsageDescription: `${APP_NAME} uses Face ID to unlock the app when you turn on App Lock in Settings.`,
     },
   },
   android: {

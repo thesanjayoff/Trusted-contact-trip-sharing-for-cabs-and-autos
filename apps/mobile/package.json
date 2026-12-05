@@ -20,6 +20,7 @@
     "expo-device": "*",
     "expo-haptics": "*",
     "expo-image-picker": "*",
+    "expo-local-authentication": "~58.0.3",
     "expo-location": "*",
     "expo-notifications": "*",
     "expo-secure-store": "*",
