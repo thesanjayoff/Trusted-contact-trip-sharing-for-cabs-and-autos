@@ -115,5 +115,75 @@ export function registerRoutes(app: FastifyInstance, store: RelayStore) {
     }
   );
 
+  // --- recipients: per-contact accept/leave/ack, so the traveller can see
+  // exactly who currently has access (Principle 4), without the relay ever
+  // learning who that contact is (no name/label is ever sent here).
+
+  app.post<{ Params: { shareToken: string } }>(
+    "/v1/trips/:shareToken/recipients",
+    async (req, reply) => {
+      const trip = store.getTrip(req.params.shareToken);
+      if (!trip) return reply.code(404).send({ error: "not_found" });
+      const token = bearerToken(req.headers.authorization);
+      if (!token || !store.verifyWriteToken(trip, token)) {
+        return reply.code(403).send({ error: "forbidden" });
+      }
+      const result = store.addRecipient(req.params.shareToken);
+      return reply.code(201).send(result);
+    }
+  );
+
+  app.get<{ Params: { shareToken: string } }>(
+    "/v1/trips/:shareToken/recipients",
+    async (req, reply) => {
+      const trip = store.getTrip(req.params.shareToken);
+      if (!trip) return reply.code(404).send({ error: "not_found" });
+      const token = bearerToken(req.headers.authorization);
+      if (!token || !store.verifyWriteToken(trip, token)) {
+        return reply.code(403).send({ error: "forbidden" });
+      }
+      const recipients = store.listRecipients(req.params.shareToken).map((r) => ({
+        recipientToken: r.recipient_token,
+        acceptedAt: r.accepted_at,
+        leftAt: r.left_at,
+        ackedAt: r.acked_at,
+      }));
+      return reply.send({ recipients });
+    }
+  );
+
+  app.post<{ Params: { shareToken: string; recipientToken: string } }>(
+    "/v1/trips/:shareToken/recipients/:recipientToken/accept",
+    { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const recipient = store.getRecipient(req.params.shareToken, req.params.recipientToken);
+      if (!recipient) return reply.code(404).send({ error: "not_found" });
+      store.markRecipientAccepted(req.params.shareToken, req.params.recipientToken);
+      return reply.send({ ok: true });
+    }
+  );
+
+  app.post<{ Params: { shareToken: string; recipientToken: string } }>(
+    "/v1/trips/:shareToken/recipients/:recipientToken/leave",
+    { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const recipient = store.getRecipient(req.params.shareToken, req.params.recipientToken);
+      if (!recipient) return reply.code(404).send({ error: "not_found" });
+      store.markRecipientLeft(req.params.shareToken, req.params.recipientToken);
+      return reply.send({ ok: true });
+    }
+  );
+
+  app.post<{ Params: { shareToken: string; recipientToken: string } }>(
+    "/v1/trips/:shareToken/recipients/:recipientToken/ack",
+    { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const recipient = store.getRecipient(req.params.shareToken, req.params.recipientToken);
+      if (!recipient) return reply.code(404).send({ error: "not_found" });
+      store.markRecipientAck(req.params.shareToken, req.params.recipientToken);
+      return reply.send({ ok: true });
+    }
+  );
+
   app.get("/healthz", async () => ({ ok: true }));
 }

@@ -19,6 +19,15 @@ export interface LocationEnvelope {
   cipherB64: string;
 }
 
+export interface RecipientRow {
+  share_token: string;
+  recipient_token: string;
+  created_at: number;
+  accepted_at: number | null;
+  left_at: number | null;
+  acked_at: number | null;
+}
+
 export class RelayStore {
   constructor(private db: DatabaseSync) {}
 
@@ -105,6 +114,50 @@ export class RelayStore {
     this.db.prepare(`DELETE FROM locations WHERE share_token = ?`).run(shareToken);
   }
 
+  addRecipient(shareToken: string): { recipientToken: string } {
+    const recipientToken = randomToken(16);
+    this.db
+      .prepare(`INSERT INTO recipients (share_token, recipient_token, created_at) VALUES (?, ?, ?)`)
+      .run(shareToken, recipientToken, Date.now());
+    return { recipientToken };
+  }
+
+  getRecipient(shareToken: string, recipientToken: string): RecipientRow | undefined {
+    return this.db
+      .prepare(`SELECT * FROM recipients WHERE share_token = ? AND recipient_token = ?`)
+      .get(shareToken, recipientToken) as RecipientRow | undefined;
+  }
+
+  listRecipients(shareToken: string): RecipientRow[] {
+    return this.db
+      .prepare(`SELECT * FROM recipients WHERE share_token = ? ORDER BY created_at ASC`)
+      .all(shareToken) as unknown as RecipientRow[];
+  }
+
+  markRecipientAccepted(shareToken: string, recipientToken: string) {
+    this.db
+      .prepare(
+        `UPDATE recipients SET accepted_at = ? WHERE share_token = ? AND recipient_token = ? AND accepted_at IS NULL`
+      )
+      .run(Date.now(), shareToken, recipientToken);
+  }
+
+  markRecipientLeft(shareToken: string, recipientToken: string) {
+    this.db
+      .prepare(`UPDATE recipients SET left_at = ? WHERE share_token = ? AND recipient_token = ?`)
+      .run(Date.now(), shareToken, recipientToken);
+  }
+
+  markRecipientAck(shareToken: string, recipientToken: string) {
+    this.db
+      .prepare(`UPDATE recipients SET acked_at = ? WHERE share_token = ? AND recipient_token = ?`)
+      .run(Date.now(), shareToken, recipientToken);
+  }
+
+  private deleteRecipients(shareToken: string) {
+    this.db.prepare(`DELETE FROM recipients WHERE share_token = ?`).run(shareToken);
+  }
+
   /** Extends expiry, still capped at the absolute server-side ceiling from creation time. */
   extend(trip: TripRow, extraMinutes: number): number {
     const ceiling = trip.created_at + CONFIG.absoluteMaxDurationMinutes * 60_000;
@@ -126,9 +179,13 @@ export class RelayStore {
     // Hard delete trip rows (not just their locations) a while after they stop being active,
     // so the relay doesn't accumulate even metadata for old trips.
     const cutoff = now - 24 * 60 * 60_000;
-    this.db
-      .prepare(`DELETE FROM trips WHERE status != 'active' AND expires_at < ?`)
-      .run(cutoff);
+    const toHardDelete = this.db
+      .prepare(`SELECT share_token FROM trips WHERE status != 'active' AND expires_at < ?`)
+      .all(cutoff) as { share_token: string }[];
+    for (const row of toHardDelete) {
+      this.deleteRecipients(row.share_token);
+    }
+    this.db.prepare(`DELETE FROM trips WHERE status != 'active' AND expires_at < ?`).run(cutoff);
     return expired.length;
   }
 }

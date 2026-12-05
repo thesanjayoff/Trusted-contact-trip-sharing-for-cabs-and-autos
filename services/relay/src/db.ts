@@ -39,6 +39,16 @@ export async function openDb(path = CONFIG.dbPath): Promise<DatabaseSync> {
     );
 
     CREATE INDEX IF NOT EXISTS idx_locations_share_token ON locations (share_token, counter);
+
+    CREATE TABLE IF NOT EXISTS recipients (
+      share_token TEXT NOT NULL,
+      recipient_token TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      accepted_at INTEGER,
+      left_at INTEGER,
+      acked_at INTEGER,
+      PRIMARY KEY (share_token, recipient_token)
+    );
   `);
   return db;
 }

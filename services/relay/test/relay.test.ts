@@ -197,6 +197,76 @@ describe("relay", () => {
     expect(locations.json().points).toHaveLength(0);
   });
 
+  it("tracks per-recipient accept/leave/ack without ever learning who they are", async () => {
+    const trip = await createTrip();
+    const create = await app.inject({
+      method: "POST",
+      url: `/v1/trips/${trip.shareToken}/recipients`,
+      headers: { authorization: `Bearer ${trip.writeToken}` },
+    });
+    expect(create.statusCode).toBe(201);
+    const { recipientToken } = create.json();
+
+    const listBefore = await app.inject({
+      method: "GET",
+      url: `/v1/trips/${trip.shareToken}/recipients`,
+      headers: { authorization: `Bearer ${trip.writeToken}` },
+    });
+    expect(listBefore.json().recipients).toHaveLength(1);
+    expect(listBefore.json().recipients[0].acceptedAt).toBeNull();
+
+    const accept = await app.inject({
+      method: "POST",
+      url: `/v1/trips/${trip.shareToken}/recipients/${recipientToken}/accept`,
+    });
+    expect(accept.statusCode).toBe(200);
+
+    const ack = await app.inject({
+      method: "POST",
+      url: `/v1/trips/${trip.shareToken}/recipients/${recipientToken}/ack`,
+    });
+    expect(ack.statusCode).toBe(200);
+
+    const listAfter = await app.inject({
+      method: "GET",
+      url: `/v1/trips/${trip.shareToken}/recipients`,
+      headers: { authorization: `Bearer ${trip.writeToken}` },
+    });
+    const row = listAfter.json().recipients[0];
+    expect(row.acceptedAt).not.toBeNull();
+    expect(row.ackedAt).not.toBeNull();
+    expect(row.leftAt).toBeNull();
+    // never asked for, and the schema has nowhere to put, a name/label
+    expect(JSON.stringify(row)).not.toMatch(/label|name/i);
+
+    const leave = await app.inject({
+      method: "POST",
+      url: `/v1/trips/${trip.shareToken}/recipients/${recipientToken}/leave`,
+    });
+    expect(leave.statusCode).toBe(200);
+    const listFinal = await app.inject({
+      method: "GET",
+      url: `/v1/trips/${trip.shareToken}/recipients`,
+      headers: { authorization: `Bearer ${trip.writeToken}` },
+    });
+    expect(listFinal.json().recipients[0].leftAt).not.toBeNull();
+  });
+
+  it("rejects creating a recipient without the traveller's write token", async () => {
+    const trip = await createTrip();
+    const res = await app.inject({ method: "POST", url: `/v1/trips/${trip.shareToken}/recipients` });
+    expect(res.statusCode).toBe(403);
+  });
+
+  it("404s accept/leave/ack for an unknown recipient token", async () => {
+    const trip = await createTrip();
+    const res = await app.inject({
+      method: "POST",
+      url: `/v1/trips/${trip.shareToken}/recipients/does-not-exist/accept`,
+    });
+    expect(res.statusCode).toBe(404);
+  });
+
   it("healthz responds ok", async () => {
     const res = await app.inject({ method: "GET", url: "/healthz" });
     expect(res.json()).toEqual({ ok: true });
