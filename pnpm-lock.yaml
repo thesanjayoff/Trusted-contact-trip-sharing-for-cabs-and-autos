@@ -49,6 +49,9 @@ importers:
       expo-sms:
         specifier: '*'
         version: 58.0.3(expo@58.1.1)
+      expo-speech:
+        specifier: ~58.0.4
+        version: 58.0.4(expo@58.1.1)
       expo-status-bar:
         specifier: ~58.0.5
         version: 58.0.5(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
@@ -1955,6 +1958,11 @@ packages:
 
   expo-sms@58.0.3:
     resolution: {integrity: sha512-Gx8/hvtGjZfdJ+m6eKSVzMAZ8OeVa87J7pYIS6e2Tb4gKKO919CLyo2y1bQXr2btB8TnKEwYP4o6XV5oqvTZ+g==}
+    peerDependencies:
+      expo: '*'
+
+  expo-speech@58.0.4:
+    resolution: {integrity: sha512-AOwi6VkWfLh4OVUlK1bpvMqTgXHVMqcb+sqBu+mHfiCp4DZpsdDC7JGJEterXz7jdF9qPFwqwrtIarA2EaDHuQ==}
     peerDependencies:
       expo: '*'
 
@@ -5210,6 +5218,10 @@ snapshots:
   expo-server@58.1.1: {}
 
   expo-sms@58.0.3(expo@58.1.1):
+    dependencies:
+      expo: 58.1.1(@babel/core@7.29.17)(@expo/dom-webview@58.0.2)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+
+  expo-speech@58.0.4(expo@58.1.1):
     dependencies:
       expo: 58.1.1(@babel/core@7.29.17)(@expo/dom-webview@58.0.2)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
 

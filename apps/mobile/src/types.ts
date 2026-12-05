@@ -45,6 +45,7 @@ export interface AppSettings {
   defaultMaxDurationMinutes: number;
   defaultAreYouOkCountdownSeconds: number;
   batterySaver: boolean;
+  voicePromptsEnabled: boolean;
 }
 
 import type { CheckInConfig, GeoPoint, RouteOption, TripCard } from "@payana/core";
@@ -74,4 +75,5 @@ export const DEFAULT_SETTINGS: AppSettings = {
   defaultMaxDurationMinutes: 6 * 60,
   defaultAreYouOkCountdownSeconds: 30,
   batterySaver: false,
+  voicePromptsEnabled: true,
 };

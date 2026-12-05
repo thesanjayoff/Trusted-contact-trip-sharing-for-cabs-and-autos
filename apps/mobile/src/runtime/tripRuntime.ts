@@ -44,6 +44,7 @@ import {
   showEscalatedNotification,
   showOverdueNotification,
 } from "../services/notificationService.js";
+import { speak } from "../services/voiceService.js";
 
 export interface RuntimeSnapshot {
   trip: Trip | null;
@@ -261,7 +262,7 @@ class TripRuntime {
 
     if (isPromptExpired(this.stored.areYouOk, nowMs)) {
       this.stored.areYouOk = reduceAreYouOk(this.stored.areYouOk, { type: "timeout", at: nowMs });
-      await this.onEscalated(false);
+      await this.onEscalated(false, locale);
     }
 
     const arriveBy = this.stored.trip.checkIn.arriveByEpochMs;
@@ -292,7 +293,11 @@ class TripRuntime {
         at: event.at,
       });
       if (this.stored.areYouOk.state === "prompting") {
-        await showAreYouOkPrompt(this.reasonText(event.reason, locale));
+        const reasonText = this.reasonText(event.reason, locale);
+        await showAreYouOkPrompt(reasonText);
+        if ((await getSettings()).voicePromptsEnabled) {
+          speak(`${t(locale, "areYouOk.title")}. ${t(locale, "areYouOk.body", { reason: reasonText })}`, locale);
+        }
       }
     }
   }
@@ -311,22 +316,26 @@ class TripRuntime {
     this.emit();
   }
 
-  async needHelp() {
+  async needHelp(locale: Locale = "en") {
     if (!this.stored) return;
     this.stored.areYouOk = reduceAreYouOk(this.stored.areYouOk, { type: "needHelp", at: Date.now() });
-    await this.onEscalated(false);
+    await this.onEscalated(false, locale);
   }
 
   async manualSos() {
     if (!this.stored) return;
     this.stored.areYouOk = reduceAreYouOk(this.stored.areYouOk, { type: "manualSos", at: Date.now() });
+    // Silent SOS stays silent by design — no voice prompt, no sound (see onEscalated's silent branch).
     await this.onEscalated(true);
   }
 
-  private async onEscalated(silent: boolean) {
+  private async onEscalated(silent: boolean, locale: Locale = "en") {
     if (!this.stored) return;
     this.stored.trip.status = "alert_contacts_notified";
     await showEscalatedNotification(silent);
+    if (!silent && (await getSettings()).voicePromptsEnabled) {
+      speak(`${t(locale, "sos.active")}. ${t(locale, "sos.callReminder")}`, locale);
+    }
     await this.persist();
     this.emit();
   }

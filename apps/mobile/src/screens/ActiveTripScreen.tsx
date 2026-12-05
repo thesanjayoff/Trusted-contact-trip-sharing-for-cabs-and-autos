@@ -6,7 +6,7 @@ import type { RootStackParamList } from "../navigation/types.js";
 import { Screen, Heading, Subtext, Card, Button, Badge, colors } from "../components/ui.js";
 import { useTripRuntime } from "../state/useTripRuntime.js";
 import { useContactsStore } from "../state/contactsStore.js";
-import { useT } from "../i18n/useT.js";
+import { useT, useLocale } from "../i18n/useT.js";
 import { TRIP_STATUS_KEY } from "../i18n/statusLabels.js";
 import { tripRuntime } from "../runtime/tripRuntime.js";
 import { getCurrentPosition } from "../services/locationService.js";
@@ -23,6 +23,7 @@ export function ActiveTripScreen({ navigation }: Props) {
   const { contacts, load, loaded } = useContactsStore();
   const [now, setNow] = useState(Date.now());
   const t = useT();
+  const locale = useLocale();
 
   useEffect(() => {
     if (!loaded) void load();
@@ -109,7 +110,7 @@ export function ActiveTripScreen({ navigation }: Props) {
           </Text>
           <Button label={t("areYouOk.imOk")} onPress={() => tripRuntime.imOk()} />
           <Button label={t("areYouOk.extend")} variant="secondary" onPress={() => tripRuntime.extend(60)} />
-          <Button label={t("areYouOk.needHelp")} variant="danger" onPress={() => tripRuntime.needHelp()} />
+          <Button label={t("areYouOk.needHelp")} variant="danger" onPress={() => tripRuntime.needHelp(locale)} />
         </Card>
       )}
 

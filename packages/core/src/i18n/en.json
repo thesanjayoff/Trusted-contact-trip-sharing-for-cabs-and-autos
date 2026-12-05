@@ -108,6 +108,7 @@
     "batterySaver": "Battery saver (less frequent location updates)",
     "autoDial": "Auto-dial 112 when SOS is triggered",
     "appLock": "App lock (ask to unlock before opening)",
+    "voicePrompts": "Speak \"Are you OK?\" and SOS alerts aloud",
     "privacyHeading": "Privacy"
   },
   "devSimulator": {

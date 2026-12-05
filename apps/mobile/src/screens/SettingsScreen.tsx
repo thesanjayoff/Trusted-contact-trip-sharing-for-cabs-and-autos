@@ -52,6 +52,11 @@ export function SettingsScreen({}: Props) {
           onChange={(v) => update({ autoDialEmergencyEnabled: v })}
         />
         <Row label={t("settings.appLock")} value={settings.appLockEnabled} onChange={(v) => update({ appLockEnabled: v })} />
+        <Row
+          label={t("settings.voicePrompts")}
+          value={settings.voicePromptsEnabled}
+          onChange={(v) => update({ voicePromptsEnabled: v })}
+        />
       </Card>
 
       <Card>
