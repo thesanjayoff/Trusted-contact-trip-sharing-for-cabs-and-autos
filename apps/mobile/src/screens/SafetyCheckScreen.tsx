@@ -29,11 +29,15 @@ export function SafetyCheckScreen({ navigation }: Props) {
 
       <Card>
         <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>{t("safetyCheck.activeSharesHeading")}</Text>
-        {activeTrips.length === 0 && <Text style={{ color: colors.textMuted }}>No active shares right now.</Text>}
+        {activeTrips.length === 0 && <Text style={{ color: colors.textMuted }}>{t("safetyCheck.noActiveShares")}</Text>}
         {activeTrips.map((s) => (
           <View key={s.trip.id} style={{ paddingVertical: 6 }}>
             <Text style={{ color: colors.text }}>
-              To {s.trip.destinationLabel} — {s.recipients.length} contact(s), status: {s.trip.status}
+              {t("safetyCheck.tripSummary", {
+                destination: s.trip.destinationLabel,
+                count: s.recipients.length,
+                status: s.trip.status,
+              })}
             </Text>
           </View>
         ))}
@@ -41,11 +45,8 @@ export function SafetyCheckScreen({ navigation }: Props) {
 
       <Card>
         <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>{t("safetyCheck.locationAppsHeading")}</Text>
-        <Text style={{ color: colors.textMuted, marginBottom: 10 }}>
-          Your phone's operating system does not let any app list other apps with location access — only your phone's
-          own Settings can show that. Open it there to check.
-        </Text>
-        <Button label="Open location settings" variant="secondary" onPress={() => Linking.openSettings()} />
+        <Text style={{ color: colors.textMuted, marginBottom: 10 }}>{t("safetyCheck.osExplainer")}</Text>
+        <Button label={t("safetyCheck.openLocationSettings")} variant="secondary" onPress={() => Linking.openSettings()} />
       </Card>
 
       <Subtext>{t("safetyCheck.guidance")}</Subtext>
@@ -54,10 +55,10 @@ export function SafetyCheckScreen({ navigation }: Props) {
         label={t("safetyCheck.deleteEverything")}
         variant="danger"
         onPress={() =>
-          Alert.alert("Delete everything?", "This permanently deletes all trips, contacts and settings on this device.", [
-            { text: "Cancel", style: "cancel" },
+          Alert.alert(t("safetyCheck.deleteConfirmTitle"), t("safetyCheck.deleteConfirmBody"), [
+            { text: t("common.cancel"), style: "cancel" },
             {
-              text: "Delete",
+              text: t("safetyCheck.deleteEverything"),
               style: "destructive",
               onPress: async () => {
                 await tripRuntime.stopSharingWithEveryone().catch(() => {});

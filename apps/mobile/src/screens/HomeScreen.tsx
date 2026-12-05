@@ -6,20 +6,15 @@ import type { RootStackParamList } from "../navigation/types.js";
 import { Screen, Heading, Subtext, Card, Button, Badge, colors } from "../components/ui.js";
 import { useTripRuntime } from "../state/useTripRuntime.js";
 import { useContactsStore } from "../state/contactsStore.js";
+import { useT } from "../i18n/useT.js";
+import { TRIP_STATUS_KEY } from "../i18n/statusLabels.js";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
-
-const STATUS_LABEL: Record<string, string> = {
-  active: "Sharing — on route",
-  awaiting_are_you_ok: "Are you OK?",
-  alert_contacts_notified: "SOS — contacts alerted",
-  arrived_safely: "Arrived safely",
-  check_in_overdue: "Check-in overdue",
-};
 
 export function HomeScreen({ navigation }: Props) {
   const { trip } = useTripRuntime();
   const { contacts, load, loaded } = useContactsStore();
+  const t = useT();
 
   useEffect(() => {
     if (!loaded) void load();
@@ -30,12 +25,12 @@ export function HomeScreen({ navigation }: Props) {
   return (
     <Screen>
       <Heading>{APP_NAME}</Heading>
-      <Subtext>Share your trip, on your terms. Every share expires, and you can stop it any time.</Subtext>
+      <Subtext>{t("app.tagline")}</Subtext>
 
       {hasActiveTrip ? (
         <Card>
           <Badge
-            text={STATUS_LABEL[trip.status] ?? trip.status}
+            text={t(TRIP_STATUS_KEY[trip.status] ?? trip.status)}
             tone={
               trip.status === "alert_contacts_notified"
                 ? "danger"
@@ -45,16 +40,19 @@ export function HomeScreen({ navigation }: Props) {
             }
           />
           <Text style={{ color: colors.text, fontSize: 16, fontWeight: "600", marginBottom: 4 }}>
-            To {trip.destinationLabel}
+            {t("home.toDestination", { destination: trip.destinationLabel })}
           </Text>
           <Text style={{ color: colors.textMuted, marginBottom: 12 }}>
-            Shared with {trip.contactIds.length} {trip.contactIds.length === 1 ? "person" : "people"}
+            {t("home.sharedWith", {
+              count: trip.contactIds.length,
+              people: trip.contactIds.length === 1 ? t("home.person") : t("home.people"),
+            })}
           </Text>
-          <Button label="Open active trip" onPress={() => navigation.navigate("ActiveTrip")} />
+          <Button label={t("nav.openActiveTrip")} onPress={() => navigation.navigate("ActiveTrip")} />
         </Card>
       ) : (
         <Button
-          label="Start a trip"
+          label={t("nav.startTrip")}
           onPress={() => {
             if (contacts.length === 0) {
               navigation.navigate("Contacts");
@@ -66,11 +64,11 @@ export function HomeScreen({ navigation }: Props) {
       )}
 
       <View style={{ height: 8 }} />
-      <Button label="Trusted contacts" variant="secondary" onPress={() => navigation.navigate("Contacts")} />
-      <Button label="Safety check" variant="secondary" onPress={() => navigation.navigate("SafetyCheck")} />
-      <Button label="Settings" variant="secondary" onPress={() => navigation.navigate("Settings")} />
-      <Button label="Help & Call 112" variant="secondary" onPress={() => navigation.navigate("Help")} />
-      <Button label="Dev simulator" variant="ghost" onPress={() => navigation.navigate("DevSimulator")} />
+      <Button label={t("nav.trustedContacts")} variant="secondary" onPress={() => navigation.navigate("Contacts")} />
+      <Button label={t("nav.safetyCheck")} variant="secondary" onPress={() => navigation.navigate("SafetyCheck")} />
+      <Button label={t("nav.settings")} variant="secondary" onPress={() => navigation.navigate("Settings")} />
+      <Button label={t("nav.help")} variant="secondary" onPress={() => navigation.navigate("Help")} />
+      <Button label={t("nav.devSimulator")} variant="ghost" onPress={() => navigation.navigate("DevSimulator")} />
     </Screen>
   );
 }

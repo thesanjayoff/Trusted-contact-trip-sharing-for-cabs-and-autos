@@ -4,6 +4,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types.js";
 import { Screen, Heading, Subtext, Card, Button, colors } from "../components/ui.js";
 import { useContactsStore } from "../state/contactsStore.js";
+import { useT } from "../i18n/useT.js";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Contacts">;
 
@@ -11,6 +12,7 @@ export function ContactsScreen({}: Props) {
   const { contacts, load, loaded, addContact, removeContact } = useContactsStore();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const t = useT();
 
   useEffect(() => {
     if (!loaded) void load();
@@ -18,11 +20,10 @@ export function ContactsScreen({}: Props) {
 
   return (
     <Screen>
-      <Heading>Trusted contacts</Heading>
-      <Subtext>
-        Only people you add here can ever be invited to a trip share. Phone numbers stay on your device — they're
-        never uploaded to the relay.
-      </Subtext>
+      <Heading>{t("contacts.title")}</Heading>
+      <Subtext>{t("contacts.intro")}</Subtext>
+
+      {contacts.length === 0 && <Subtext>{t("contacts.emptyState")}</Subtext>}
 
       {contacts.map((c) => (
         <Card key={c.id} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
@@ -30,21 +31,21 @@ export function ContactsScreen({}: Props) {
             <Text style={{ color: colors.text, fontWeight: "600" }}>{c.displayName}</Text>
             <Text style={{ color: colors.textMuted }}>{c.phoneNumber}</Text>
           </View>
-          <Button label="Remove" variant="ghost" onPress={() => removeContact(c.id)} />
+          <Button label={t("contacts.removeButton")} variant="ghost" onPress={() => removeContact(c.id)} />
         </Card>
       ))}
 
       <Card>
-        <Text style={{ color: colors.text, fontWeight: "600", marginBottom: 10 }}>Add a contact</Text>
+        <Text style={{ color: colors.text, fontWeight: "600", marginBottom: 10 }}>{t("contacts.addHeading")}</Text>
         <TextInput
-          placeholder="Name"
+          placeholder={t("contacts.namePlaceholder")}
           placeholderTextColor={colors.textMuted}
           value={name}
           onChangeText={setName}
           style={styles.input}
         />
         <TextInput
-          placeholder="Phone number"
+          placeholder={t("contacts.phonePlaceholder")}
           placeholderTextColor={colors.textMuted}
           value={phone}
           onChangeText={setPhone}
@@ -52,7 +53,7 @@ export function ContactsScreen({}: Props) {
           style={styles.input}
         />
         <Button
-          label="Add contact"
+          label={t("contacts.addButton")}
           disabled={!name.trim() || !phone.trim()}
           onPress={async () => {
             await addContact(name.trim(), phone.trim());

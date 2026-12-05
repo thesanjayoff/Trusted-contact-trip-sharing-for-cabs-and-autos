@@ -6,21 +6,23 @@ import type { RootStackParamList } from "../navigation/types.js";
 import { Screen, Heading, Subtext, Card, Button, Badge, colors } from "../components/ui.js";
 import { useTripRuntime } from "../state/useTripRuntime.js";
 import { useContactsStore } from "../state/contactsStore.js";
+import { useT } from "../i18n/useT.js";
+import { TRIP_STATUS_KEY } from "../i18n/statusLabels.js";
 import { tripRuntime } from "../runtime/tripRuntime.js";
 import { getCurrentPosition } from "../services/locationService.js";
 import { sendLocationBySms } from "../services/smsService.js";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ActiveTrip">;
 
-function formatCountdown(ms: number): string {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  return `${s}s`;
+function formatCountdown(ms: number): number {
+  return Math.max(0, Math.ceil(ms / 1000));
 }
 
 export function ActiveTripScreen({ navigation }: Props) {
   const { trip, areYouOk, recipients } = useTripRuntime();
   const { contacts, load, loaded } = useContactsStore();
   const [now, setNow] = useState(Date.now());
+  const t = useT();
 
   useEffect(() => {
     if (!loaded) void load();
@@ -40,8 +42,8 @@ export function ActiveTripScreen({ navigation }: Props) {
   if (!trip) {
     return (
       <Screen>
-        <Heading>No active trip</Heading>
-        <Button label="Back to home" onPress={() => navigation.replace("Home")} />
+        <Heading>{t("nav.noActiveTrip")}</Heading>
+        <Button label={t("nav.backToHome")} onPress={() => navigation.replace("Home")} />
       </Screen>
     );
   }
@@ -57,7 +59,7 @@ export function ActiveTripScreen({ navigation }: Props) {
   async function onSmsFallback() {
     const phones = recipients.map((r) => contactPhoneById.get(r.contactId)).filter((p): p is string => !!p);
     if (phones.length === 0) {
-      Alert.alert("No contacts", "Add trusted contacts first.");
+      Alert.alert(t("activeTrip.noSmsContacts"), "");
       return;
     }
     const pos = await getCurrentPosition();
@@ -68,7 +70,7 @@ export function ActiveTripScreen({ navigation }: Props) {
       `${activeTrip.vehicle.vehicleType}${activeTrip.vehicle.vehicleNumber ? " " + activeTrip.vehicle.vehicleNumber : ""}`
     );
     if (result === "unavailable") {
-      Alert.alert("SMS not available", "This device can't send SMS.");
+      Alert.alert(t("activeTrip.smsUnavailable"), "");
     }
   }
 
@@ -77,21 +79,19 @@ export function ActiveTripScreen({ navigation }: Props) {
 
   return (
     <Screen>
-      <Heading>To {trip.destinationLabel}</Heading>
+      <Heading>{t("home.toDestination", { destination: trip.destinationLabel })}</Heading>
       <Badge
-        text={trip.status}
+        text={t(TRIP_STATUS_KEY[trip.status] ?? trip.status)}
         tone={trip.status === "alert_contacts_notified" ? "danger" : trip.status === "check_in_overdue" ? "warning" : "default"}
       />
 
       {isEscalated && (
         <Card style={{ borderColor: colors.danger, backgroundColor: "#3b1620" }}>
-          <Text style={{ color: colors.danger, fontWeight: "800", fontSize: 18, marginBottom: 6 }}>SOS active</Text>
-          <Text style={{ color: colors.text, marginBottom: 12 }}>
-            Your trusted contacts have been alerted. If you're in danger, call emergency services now.
-          </Text>
-          <Button label={`Call ${OFFICIAL_EMERGENCY_NUMBER}`} variant="danger" onPress={() => Linking.openURL(`tel:${OFFICIAL_EMERGENCY_NUMBER}`)} />
+          <Text style={{ color: colors.danger, fontWeight: "800", fontSize: 18, marginBottom: 6 }}>{t("sos.active")}</Text>
+          <Text style={{ color: colors.text, marginBottom: 12 }}>{t("sos.callReminder")}</Text>
+          <Button label={t("common.call112")} variant="danger" onPress={() => Linking.openURL(`tel:${OFFICIAL_EMERGENCY_NUMBER}`)} />
           <Button
-            label="I'm safe now — end trip"
+            label={t("activeTrip.imSafeEndTrip")}
             variant="secondary"
             onPress={() => {
               void tripRuntime.endTrip();
@@ -103,56 +103,61 @@ export function ActiveTripScreen({ navigation }: Props) {
 
       {isPrompting && areYouOk?.promptDeadlineAt && (
         <Card style={{ borderColor: colors.warning }}>
-          <Text style={{ color: colors.warning, fontWeight: "800", fontSize: 18, marginBottom: 6 }}>Are you OK?</Text>
+          <Text style={{ color: colors.warning, fontWeight: "800", fontSize: 18, marginBottom: 6 }}>{t("areYouOk.title")}</Text>
           <Text style={{ color: colors.text, marginBottom: 10 }}>
-            We noticed something unusual. Respond in {formatCountdown(areYouOk.promptDeadlineAt - now)} or we'll alert
-            your contacts.
+            {t("areYouOk.countdown", { seconds: formatCountdown(areYouOk.promptDeadlineAt - now) })}
           </Text>
-          <Button label="I'm OK" onPress={() => tripRuntime.imOk()} />
-          <Button label="Give me more time" variant="secondary" onPress={() => tripRuntime.extend(60)} />
-          <Button label="I need help" variant="danger" onPress={() => tripRuntime.needHelp()} />
+          <Button label={t("areYouOk.imOk")} onPress={() => tripRuntime.imOk()} />
+          <Button label={t("areYouOk.extend")} variant="secondary" onPress={() => tripRuntime.extend(60)} />
+          <Button label={t("areYouOk.needHelp")} variant="danger" onPress={() => tripRuntime.needHelp()} />
         </Card>
       )}
 
       <Card>
-        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>Shared with</Text>
+        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>{t("activeTrip.sharedWithHeading")}</Text>
         {recipients.map((r) => (
           <View key={r.recipientToken} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 }}>
-            <Text style={{ color: colors.text }}>{contactNameById.get(r.contactId) ?? "Contact"}</Text>
+            <Text style={{ color: colors.text }}>{contactNameById.get(r.contactId) ?? "—"}</Text>
             <Text style={{ color: r.leftAt ? colors.textMuted : r.acceptedAt ? colors.success : colors.warning }}>
-              {r.leftAt ? "Left" : r.acceptedAt ? "Watching" : "Not opened yet"}
+              {r.leftAt ? t("activeTrip.left") : r.acceptedAt ? t("activeTrip.watching") : t("activeTrip.notOpenedYet")}
             </Text>
           </View>
         ))}
-        <Button label="Send link again" variant="secondary" onPress={() => recipients[0] && shareLink(recipients[0].shareLink)} />
+        <Button label={t("activeTrip.sendAgain")} variant="secondary" onPress={() => recipients[0] && shareLink(recipients[0].shareLink)} />
       </Card>
 
       <Card>
-        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>Vehicle</Text>
+        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>{t("activeTrip.vehicleHeading")}</Text>
         <Text style={{ color: colors.textMuted }}>
-          {trip.vehicle.vehicleType}
+          {t(`tripSetup.vehicle.${trip.vehicle.vehicleType}`)}
           {trip.vehicle.vehicleNumber ? ` · ${trip.vehicle.vehicleNumber}` : ""}
         </Text>
       </Card>
 
-      <Button label="I've arrived" onPress={() => { void tripRuntime.confirmArrival(); navigation.replace("Home"); }} />
-      <Button label="Extend sharing by 30 min" variant="secondary" onPress={() => tripRuntime.extendMaxDuration(30)} />
-      <Button label="Send my location by SMS" variant="secondary" onPress={onSmsFallback} />
       <Button
-        label="Silent SOS"
+        label={t("activeTrip.confirmArrival")}
+        onPress={() => {
+          void tripRuntime.confirmArrival();
+          navigation.replace("Home");
+        }}
+      />
+      <Button label={t("activeTrip.extend30")} variant="secondary" onPress={() => tripRuntime.extendMaxDuration(30)} />
+      <Button label={t("activeTrip.smsFallback")} variant="secondary" onPress={onSmsFallback} />
+      <Button
+        label={t("sos.trigger")}
         variant="danger"
         onPress={() => {
           void tripRuntime.manualSos();
         }}
       />
       <Button
-        label="Stop sharing with everyone"
+        label={t("sharing.stopAll")}
         variant="ghost"
         onPress={() => {
-          Alert.alert("Stop sharing?", "This ends the trip and revokes every contact's link immediately.", [
-            { text: "Cancel", style: "cancel" },
+          Alert.alert(t("activeTrip.stopConfirmTitle"), t("activeTrip.stopConfirmBody"), [
+            { text: t("common.cancel"), style: "cancel" },
             {
-              text: "Stop sharing",
+              text: t("sharing.stopAll"),
               style: "destructive",
               onPress: async () => {
                 await tripRuntime.stopSharingWithEveryone();
@@ -162,7 +167,7 @@ export function ActiveTripScreen({ navigation }: Props) {
           ]);
         }}
       />
-      <Subtext>In an emergency, always call {OFFICIAL_EMERGENCY_NUMBER} first.</Subtext>
+      <Subtext>{t("activeTrip.emergencyReminder", { number: OFFICIAL_EMERGENCY_NUMBER })}</Subtext>
     </Screen>
   );
 }

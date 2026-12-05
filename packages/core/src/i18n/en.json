@@ -19,11 +19,19 @@
     "ageConfirmTitle": "This app is for adults",
     "ageConfirmBody": "Payana Thunai is for travellers aged 18 and over. By continuing you confirm you are 18 or older.",
     "ageConfirmCta": "I am 18 or older",
-    "notEmergencyService": "Payana Thunai supplements 112 and the police. It does not replace them. In danger, call 112 first."
+    "notEmergencyService": "Payana Thunai supplements 112 and the police. It does not replace them. In danger, call 112 first.",
+    "intro": "A consent-based way to share a trip with people you trust — a cab, auto, shared auto or bus ride. You stay in control of every share; it always expires, and you can stop it instantly.",
+    "beforeStartHeading": "Before you start",
+    "bullets": "• This app is for adults (18+) only.\n• In an emergency, always call 112 first — this app supplements emergency services, it never replaces them.\n• There is no hidden mode: sharing always shows a visible, persistent indicator. If you're being watched and need a quiet way to signal for help, use Silent SOS instead of trying to hide the app.\n• Nothing you share is used for ads, analytics or sold to anyone — see Settings → Privacy.",
+    "ageCheckboxLabel": "I confirm I am 18 or older and I understand the above.",
+    "continue": "Continue"
   },
   "tripSetup": {
     "title": "Start a trip",
+    "subtitle": "This creates a fresh, encrypted share link for each contact you pick. Nothing is shared until you tap Start.",
     "destination": "Where are you going?",
+    "shareWithHeading": "Share with",
+    "noContactsYet": "No contacts yet — add one from the home screen first.",
     "vehicleType": "How are you travelling?",
     "vehicle": { "cab": "Cab", "auto": "Auto", "shared_auto": "Shared auto", "bus": "Bus", "other": "Other" },
     "vehicleNumber": "Vehicle number (optional)",
@@ -34,7 +42,91 @@
     "verifyReminder": "Before boarding: check the vehicle number and driver match what's shown here.",
     "officialCheckLink": "Verify this vehicle on the official police app",
     "startTrip": "Start sharing this trip",
-    "lateNightPreset": "Use late-night preset (more sensitive checks)"
+    "lateNightPreset": "Use late-night preset (more sensitive checks)",
+    "sensitivityHeading": "How closely should we watch?",
+    "sensitivityRelaxed": "Relaxed",
+    "sensitivityBalanced": "Balanced",
+    "sensitivityCareful": "Careful",
+    "expectedLength": "Expected trip length",
+    "autoStopAfter": "Stop sharing automatically after",
+    "checkInModeHeading": "Check-in mode",
+    "liveSharingLabel": "Live sharing",
+    "privateCheckInLabel": "Private check-in",
+    "liveSharingDescription": "Contacts see your live location until the trip ends.",
+    "privateCheckInDescription": "Contacts see nothing live — only an alert if you miss a periodic check-in or go overdue.",
+    "startingEllipsis": "Starting…",
+    "pickContactsFirst": "Choose who should be able to see this trip.",
+    "addDestinationFirst": "A short label like \"Home\" or \"T Nagar\" is enough."
+  },
+  "nav": {
+    "startTrip": "Start a trip",
+    "openActiveTrip": "Open active trip",
+    "trustedContacts": "Trusted contacts",
+    "safetyCheck": "Safety check",
+    "settings": "Settings",
+    "help": "Help & Call 112",
+    "devSimulator": "Dev simulator",
+    "noActiveTrip": "No active trip",
+    "backToHome": "Back to home"
+  },
+  "home": {
+    "toDestination": "To {{destination}}",
+    "sharedWith": "Shared with {{count}} {{people}}",
+    "person": "person",
+    "people": "people"
+  },
+  "contacts": {
+    "title": "Trusted contacts",
+    "intro": "Only people you add here can ever be invited to a trip share. Phone numbers stay on your device — they're never uploaded to the relay.",
+    "addHeading": "Add a contact",
+    "namePlaceholder": "Name",
+    "phonePlaceholder": "Phone number",
+    "addButton": "Add contact",
+    "removeButton": "Remove",
+    "emptyState": "No contacts yet — add one to get started."
+  },
+  "activeTrip": {
+    "sharedWithHeading": "Shared with",
+    "sendAgain": "Send link again",
+    "vehicleHeading": "Vehicle",
+    "confirmArrival": "I've arrived",
+    "extend30": "Extend sharing by 30 min",
+    "smsFallback": "Send my location by SMS",
+    "stopConfirmTitle": "Stop sharing?",
+    "stopConfirmBody": "This ends the trip and revokes every contact's link immediately.",
+    "imSafeEndTrip": "I'm safe now — end trip",
+    "watching": "Watching",
+    "notOpenedYet": "Not opened yet",
+    "left": "Left",
+    "emergencyReminder": "In an emergency, always call {{number}} first.",
+    "noSmsContacts": "Add trusted contacts first.",
+    "smsUnavailable": "This device can't send SMS."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "batterySaver": "Battery saver (less frequent location updates)",
+    "autoDial": "Auto-dial 112 when SOS is triggered",
+    "appLock": "App lock (ask to unlock before opening)",
+    "privacyHeading": "Privacy"
+  },
+  "devSimulator": {
+    "title": "Dev simulator",
+    "intro": "Plays a synthetic Chennai-style trip through the real on-device detector — the same code path as a live GPS trip — so you can see each rule fire without leaving your desk. Not a substitute for on-road or on-device testing.",
+    "scenarioHeading": "Scenario",
+    "run": "Run scenario",
+    "stop": "Stop",
+    "statusLabel": "Status: {{status}}"
+  },
+  "help": {
+    "title": "Help & safety",
+    "emergencyTitle": "In an emergency, call {{number}} first",
+    "emergencyBody": "This app supplements emergency services. It never replaces them, and never dials for you unless you turned that on in Settings.",
+    "noHiddenHeading": "No hidden mode",
+    "noHiddenBody": "Sharing always shows a visible notification on this phone. There's no way to hide it, and no duress mode that fakes \"stopped\" — if you're being watched and need to signal for help quietly, use Silent SOS from the active trip screen instead.",
+    "forContactsHeading": "For your contacts",
+    "forContactsBody": "A contact opens your share link in their browser — no account, no app install. They can see your live location, status and vehicle while the share is active, acknowledge an alert, or leave the share at any time. The link stops working the moment you end the trip or it expires.",
+    "offlineHeading": "If you lose data connection"
   },
   "route": {
     "computing": "Working out the expected route…",
@@ -92,7 +184,13 @@
     "activeSharesHeading": "Active shares you started",
     "locationAppsHeading": "Other apps with location permission",
     "guidance": "If you see a share you didn't start, or an app you don't recognise with location access, you can stop sharing, revoke permissions in your phone settings, or ask someone you trust for help.",
-    "deleteEverything": "Delete all app data"
+    "deleteEverything": "Delete all app data",
+    "noActiveShares": "No active shares right now.",
+    "tripSummary": "To {{destination}} — {{count}} contact(s), status: {{status}}",
+    "osExplainer": "Your phone's operating system does not let any app list other apps with location access — only your phone's own Settings can show that. Open it there to check.",
+    "openLocationSettings": "Open location settings",
+    "deleteConfirmTitle": "Delete everything?",
+    "deleteConfirmBody": "This permanently deletes all trips, contacts and settings on this device."
   },
   "viewer": {
     "stateActive": "Trip active",

@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { Pressable, Switch, Text, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types.js";
-import { Screen, Heading, Card, Button, colors } from "../components/ui.js";
+import { Screen, Heading, Card, colors } from "../components/ui.js";
 import { useSettingsStore } from "../state/settingsStore.js";
 import { useT } from "../i18n/useT.js";
 
@@ -18,10 +18,10 @@ export function SettingsScreen({}: Props) {
 
   return (
     <Screen>
-      <Heading>Settings</Heading>
+      <Heading>{t("settings.title")}</Heading>
 
       <Card>
-        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 10 }}>Language</Text>
+        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 10 }}>{t("settings.language")}</Text>
         <View style={{ flexDirection: "row", gap: 10 }}>
           {(["en", "ta"] as const).map((locale) => (
             <Pressable
@@ -45,25 +45,17 @@ export function SettingsScreen({}: Props) {
       </Card>
 
       <Card>
+        <Row label={t("settings.batterySaver")} value={settings.batterySaver} onChange={(v) => update({ batterySaver: v })} />
         <Row
-          label="Battery saver (less frequent location updates)"
-          value={settings.batterySaver}
-          onChange={(v) => update({ batterySaver: v })}
-        />
-        <Row
-          label="Auto-dial 112 when SOS is triggered"
+          label={t("settings.autoDial")}
           value={settings.autoDialEmergencyEnabled}
           onChange={(v) => update({ autoDialEmergencyEnabled: v })}
         />
-        <Row
-          label="App lock (ask to unlock before opening)"
-          value={settings.appLockEnabled}
-          onChange={(v) => update({ appLockEnabled: v })}
-        />
+        <Row label={t("settings.appLock")} value={settings.appLockEnabled} onChange={(v) => update({ appLockEnabled: v })} />
       </Card>
 
       <Card>
-        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>Privacy</Text>
+        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>{t("settings.privacyHeading")}</Text>
         <Text style={{ color: colors.textMuted, lineHeight: 20 }}>{t("privacy.notice")}</Text>
       </Card>
     </Screen>

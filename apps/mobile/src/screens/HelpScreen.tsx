@@ -13,14 +13,14 @@ export function HelpScreen({}: Props) {
 
   return (
     <Screen>
-      <Heading>Help & safety</Heading>
+      <Heading>{t("help.title")}</Heading>
 
       <Card style={{ borderColor: colors.danger }}>
         <Text style={{ color: colors.danger, fontWeight: "800", fontSize: 16, marginBottom: 8 }}>
-          In an emergency, call {OFFICIAL_EMERGENCY_NUMBER} first
+          {t("help.emergencyTitle", { number: OFFICIAL_EMERGENCY_NUMBER })}
         </Text>
-        <Subtext>This app supplements emergency services. It never replaces them, and never dials for you unless you turned that on in Settings.</Subtext>
-        <Button label={`Call ${OFFICIAL_EMERGENCY_NUMBER}`} variant="danger" onPress={() => Linking.openURL(`tel:${OFFICIAL_EMERGENCY_NUMBER}`)} />
+        <Subtext>{t("help.emergencyBody")}</Subtext>
+        <Button label={t("common.call112")} variant="danger" onPress={() => Linking.openURL(`tel:${OFFICIAL_EMERGENCY_NUMBER}`)} />
       </Card>
 
       <Card>
@@ -30,25 +30,17 @@ export function HelpScreen({}: Props) {
       </Card>
 
       <Card>
-        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>No hidden mode</Text>
-        <Text style={{ color: colors.textMuted }}>
-          Sharing always shows a visible notification on this phone. There's no way to hide it, and no duress mode
-          that fakes "stopped" — if you're being watched and need to signal for help quietly, use Silent SOS from the
-          active trip screen instead.
-        </Text>
+        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>{t("help.noHiddenHeading")}</Text>
+        <Text style={{ color: colors.textMuted }}>{t("help.noHiddenBody")}</Text>
       </Card>
 
       <Card>
-        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>For your contacts</Text>
-        <Text style={{ color: colors.textMuted }}>
-          A contact opens your share link in their browser — no account, no app install. They can see your live
-          location, status and vehicle while the share is active, acknowledge an alert, or leave the share at any
-          time. The link stops working the moment you end the trip or it expires.
-        </Text>
+        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>{t("help.forContactsHeading")}</Text>
+        <Text style={{ color: colors.textMuted }}>{t("help.forContactsBody")}</Text>
       </Card>
 
       <Card>
-        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>If you lose data connection</Text>
+        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>{t("help.offlineHeading")}</Text>
         <Text style={{ color: colors.textMuted }}>{t("offline.noConnection")}</Text>
       </Card>
     </Screen>

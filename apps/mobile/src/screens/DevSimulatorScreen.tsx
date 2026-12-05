@@ -11,6 +11,7 @@ import type { RootStackParamList } from "../navigation/types.js";
 import { Screen, Heading, Subtext, Card, Button, colors } from "../components/ui.js";
 import { useContactsStore } from "../state/contactsStore.js";
 import { useTripRuntime } from "../state/useTripRuntime.js";
+import { useT } from "../i18n/useT.js";
 import { tripRuntime } from "../runtime/tripRuntime.js";
 
 type Props = NativeStackScreenProps<RootStackParamList, "DevSimulator">;
@@ -44,6 +45,7 @@ function buildSteps(points: GeoPoint[], arriveByEpochMs: number): Step[] {
 
 export function DevSimulatorScreen({ navigation }: Props) {
   const { contacts, load, loaded, addContact } = useContactsStore();
+  const t = useT();
   const { trip, history } = useTripRuntime();
   const [scenario, setScenario] = useState<ScenarioKind>("unplanned_detour_one_way");
   const [running, setRunning] = useState(false);
@@ -111,15 +113,11 @@ export function DevSimulatorScreen({ navigation }: Props) {
 
   return (
     <Screen>
-      <Heading>Dev simulator</Heading>
-      <Subtext>
-        Plays a synthetic Chennai-style trip through the real on-device detector — the same code path as a live GPS
-        trip — so you can see each rule fire without leaving your desk. Not a substitute for on-road or on-device
-        testing.
-      </Subtext>
+      <Heading>{t("devSimulator.title")}</Heading>
+      <Subtext>{t("devSimulator.intro")}</Subtext>
 
       <Card>
-        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>Scenario</Text>
+        <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 8 }}>{t("devSimulator.scenarioHeading")}</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           {ALL_SCENARIOS.map((s) => (
             <Pressable
@@ -144,14 +142,16 @@ export function DevSimulatorScreen({ navigation }: Props) {
       </Card>
 
       {!running ? (
-        <Button label="Run scenario" onPress={run} />
+        <Button label={t("devSimulator.run")} onPress={run} />
       ) : (
-        <Button label="Stop" variant="danger" onPress={stop} />
+        <Button label={t("devSimulator.stop")} variant="danger" onPress={stop} />
       )}
 
       {trip && (
         <Card>
-          <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 6 }}>Status: {trip.status}</Text>
+          <Text style={{ color: colors.text, fontWeight: "700", marginBottom: 6 }}>
+            {t("devSimulator.statusLabel", { status: trip.status })}
+          </Text>
           <ScrollView style={{ maxHeight: 220 }}>
             {history
               .slice()
@@ -165,7 +165,7 @@ export function DevSimulatorScreen({ navigation }: Props) {
         </Card>
       )}
 
-      <Button label="Open active trip screen" variant="secondary" onPress={() => navigation.navigate("ActiveTrip")} />
+      <Button label={t("nav.openActiveTrip")} variant="secondary" onPress={() => navigation.navigate("ActiveTrip")} />
     </Screen>
   );
 }
