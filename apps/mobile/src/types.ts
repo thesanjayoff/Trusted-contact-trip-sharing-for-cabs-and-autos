@@ -33,6 +33,8 @@ export interface StoredTrip {
    * enough to be meaningful — see tripRuntime.ingestPoint.
    */
   learnedRouteLocked: boolean;
+  /** Private check-in mode only: when the last periodic "still OK?" prompt fired. */
+  lastPeriodicPromptAt?: number;
   simulated?: boolean;
 }
 

@@ -277,9 +277,37 @@ class TripRuntime {
       await showOverdueNotification(this.stored.trip.destinationLabel);
     }
 
+    await this.maybePromptPeriodicCheckIn(nowMs, locale);
+
     await this.flushPending();
     await this.persist();
     this.emit();
+  }
+
+  /**
+   * Private check-in mode has no continuous location feed, so instead of
+   * the deviation/stop/etc rules it relies on the traveller periodically
+   * confirming they're fine. A missed periodic prompt behaves exactly
+   * like any other detection event: it opens the same Are-you-OK prompt,
+   * which escalates (and, per shouldRevealLiveLocation, finally reveals
+   * where the traveller is) if it's never answered.
+   */
+  private async maybePromptPeriodicCheckIn(nowMs: number, locale: Locale) {
+    if (!this.stored) return;
+    const { checkIn } = this.stored.trip;
+    if (checkIn.mode !== "private_check_in" || !checkIn.periodicPromptMinutes) return;
+    if (this.stored.trip.status !== "active" || this.stored.areYouOk.state !== "idle") return;
+    const since = this.stored.lastPeriodicPromptAt ?? this.stored.trip.startedAt ?? this.stored.trip.createdAt;
+    if (nowMs - since < checkIn.periodicPromptMinutes * 60_000) return;
+
+    this.stored.lastPeriodicPromptAt = nowMs;
+    const event: DetectionEvent = {
+      reason: "missed_check_in",
+      at: nowMs,
+      details: "Periodic private check-in",
+      severity: "info",
+    };
+    await this.handleEvents([event], locale);
   }
 
   private async handleEvents(events: DetectionEvent[], locale: Locale) {
@@ -453,8 +481,28 @@ class TripRuntime {
     };
   }
 
+  /**
+   * In private check-in mode the promise to the traveller (and shown to
+   * them in Trip Setup) is "contacts see nothing live — only an alert if
+   * you miss a check-in or go overdue." So unlike live sharing, an
+   * in-progress-and-fine private trip publishes nothing at all; the
+   * viewer link simply shows no data until there's something to show,
+   * which is itself the intended signal (Principle 6: distinguish "no
+   * data" from "danger," never show a stale-but-reassuring position).
+   */
+  private shouldRevealLiveLocation(): boolean {
+    if (!this.stored) return false;
+    if (this.stored.trip.checkIn.mode !== "private_check_in") return true;
+    return (
+      this.stored.trip.status === "check_in_overdue" ||
+      this.stored.trip.status === "alert_contacts_notified" ||
+      this.stored.areYouOk.state === "escalated"
+    );
+  }
+
   private async publishUpdate(point: GeoPoint) {
     if (!this.stored || !this.tripKey || !this.noncePrefix || !this.writeToken) return;
+    if (!this.shouldRevealLiveLocation()) return;
     const payload = this.buildPayload(point);
     if (!payload) return;
     const counter = this.stored.sendCounter++;
