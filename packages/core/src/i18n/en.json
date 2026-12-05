@@ -1,0 +1,131 @@
+{
+  "app": {
+    "name": "Payana Thunai",
+    "tagline": "Share your trip. Only with people you choose. Only until you arrive."
+  },
+  "common": {
+    "call112": "Call 112",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "ok": "OK",
+    "back": "Back",
+    "next": "Next",
+    "save": "Save",
+    "loading": "Loading…",
+    "lastUpdated": "Last updated {{time}}"
+  },
+  "onboarding": {
+    "ageConfirmTitle": "This app is for adults",
+    "ageConfirmBody": "Payana Thunai is for travellers aged 18 and over. By continuing you confirm you are 18 or older.",
+    "ageConfirmCta": "I am 18 or older",
+    "notEmergencyService": "Payana Thunai supplements 112 and the police. It does not replace them. In danger, call 112 first."
+  },
+  "tripSetup": {
+    "title": "Start a trip",
+    "destination": "Where are you going?",
+    "vehicleType": "How are you travelling?",
+    "vehicle": { "cab": "Cab", "auto": "Auto", "shared_auto": "Shared auto", "bus": "Bus", "other": "Other" },
+    "vehicleNumber": "Vehicle number (optional)",
+    "scanPlate": "Scan number plate",
+    "driverName": "Driver name (optional)",
+    "fare": "Fare, if known (optional)",
+    "chooseContacts": "Who should see this trip?",
+    "verifyReminder": "Before boarding: check the vehicle number and driver match what's shown here.",
+    "officialCheckLink": "Verify this vehicle on the official police app",
+    "startTrip": "Start sharing this trip",
+    "lateNightPreset": "Use late-night preset (more sensitive checks)"
+  },
+  "route": {
+    "computing": "Working out the expected route…",
+    "acceptAlternative": "Driver is taking a different route. Accept it as expected?",
+    "accept": "Accept this route"
+  },
+  "checkIn": {
+    "arriveBy": "Arrive by",
+    "grace": "Grace period",
+    "privateMode": "Private check-in (no live location, only an overdue alert)",
+    "periodicPrompt": "Check in with me every {{minutes}} min on long trips",
+    "promptTitle": "Quick check-in",
+    "promptBody": "Still doing OK on your trip?",
+    "overdueTraveller": "You haven't checked in. Everything OK?",
+    "overdueContacts": "{{name}} hasn't checked in for their trip to {{destination}}."
+  },
+  "areYouOk": {
+    "title": "Are you OK?",
+    "body": "We noticed: {{reason}}. Let us know you're alright.",
+    "imOk": "I'm OK",
+    "needHelp": "I need help",
+    "extend": "Give me more time",
+    "endTrip": "End trip",
+    "countdown": "Responding in {{seconds}}s",
+    "reasons": {
+      "route_deviation": "the route changed a lot from what was expected",
+      "unexpected_stop": "a long stop away from your destination",
+      "speed_anomaly": "unusual speed for this trip",
+      "direction_away": "movement away from your destination",
+      "signal_loss": "no location updates for a while",
+      "trip_overrun": "the trip is taking much longer than expected",
+      "missed_check_in": "a missed check-in",
+      "manual_sos": "you asked for help",
+      "low_battery": "your battery is very low"
+    }
+  },
+  "sharing": {
+    "activeIndicator": "Sharing trip with {{count}} people",
+    "reminder": "You are sharing your location with {{count}} people for this trip.",
+    "stopAll": "Stop sharing with everyone",
+    "stopConfirm": "Stop sharing this trip with all contacts now?",
+    "activeShares": "People who can currently see this trip"
+  },
+  "sos": {
+    "title": "Silent SOS",
+    "body": "This alerts your contacts quietly, with no sound on your phone. Your phone will show SOS is active the whole time.",
+    "trigger": "Send Silent SOS",
+    "active": "SOS active — contacts have been alerted",
+    "callReminder": "If you are in danger, call 112 now.",
+    "learnPhoneSos": "Learn your phone's own emergency SOS and the 112 India app too — they work even if this app can't."
+  },
+  "safetyCheck": {
+    "title": "Safety check",
+    "intro": "Use this to check that no one else has set up location sharing on your phone without you knowing.",
+    "activeSharesHeading": "Active shares you started",
+    "locationAppsHeading": "Other apps with location permission",
+    "guidance": "If you see a share you didn't start, or an app you don't recognise with location access, you can stop sharing, revoke permissions in your phone settings, or ask someone you trust for help.",
+    "deleteEverything": "Delete all app data"
+  },
+  "viewer": {
+    "stateActive": "Trip active",
+    "stateArrived": "Arrived safely",
+    "stateOverdue": "Check-in overdue",
+    "stateAlert": "Alert",
+    "stateEnded": "Sharing stopped",
+    "eta": "ETA {{time}}",
+    "battery": "Battery {{percent}}%",
+    "vehicleDetails": "Vehicle & driver",
+    "linkExpires": "This link stops working {{time}}",
+    "noHistory": "Sharing has ended. No location history is kept.",
+    "oneTapCall": "Call {{name}}",
+    "ackButton": "I'm on it",
+    "acknowledgedBy": "{{count}} contact(s) responding",
+    "guidanceTitle": "What this alert means",
+    "guidanceDo": "What to do: call {{name}}, call 112 if you're worried, note the vehicle number, share this link with the police if needed.",
+    "guidanceDont": "What not to do: don't confront the driver, don't call or message in a way that could alarm {{name}} further.",
+    "helplines": "Official helplines",
+    "leaveShare": "Leave this share",
+    "muteNotifications": "Mute notifications"
+  },
+  "offline": {
+    "noConnection": "No connection — your trail is saved and will sync when you're back online.",
+    "sendSms": "Send my location by SMS",
+    "smsBody": "{{appName}} trip update: I'm near {{lat}}, {{lon}} as of {{time}}. Vehicle: {{vehicle}}."
+  },
+  "battery": {
+    "saverOn": "Battery saver mode is on — updates are less frequent.",
+    "lowBatteryTraveller": "Your battery is low. Contacts will be told once.",
+    "lowBatteryContacts": "{{name}}'s phone battery is low ({{percent}}%)."
+  },
+  "privacy": {
+    "notice": "Payana Thunai encrypts your live location on your device before it ever leaves your phone. We cannot see your trips. Trip data is deleted when sharing ends unless you choose to save a report."
+  }
+}
